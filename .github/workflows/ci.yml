@@ -41,6 +41,6 @@ jobs:
         with:
           version: latest
       - name: Start local Supabase
-        run: supabase start -x studio,imgproxy,mailpit,logflare,vector,edge-runtime,realtime,storage-api,postgres-meta,supavisor
+        run: supabase start -x studio,imgproxy,mailpit,logflare,vector,edge-runtime,realtime,postgres-meta,supavisor
       - name: Run RLS tests
         run: supabase test db
