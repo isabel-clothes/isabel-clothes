@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { expireOverdueOrders } from "@/features/orders/expire";
 import type { Category, Item } from "./types";
 
 const ITEM_SELECT =
@@ -22,6 +23,7 @@ export async function listCategories(): Promise<Category[]> {
 
 /** Pieces for the public store. RLS decides what each person may see. */
 export async function listStoreItems(categorySlug?: string): Promise<Item[]> {
+  await expireOverdueOrders();
   const supabase = await createClient();
   let query = supabase
     .from("items")
@@ -53,4 +55,11 @@ export async function getItem(id: string): Promise<Item | null> {
     .eq("id", id)
     .maybeSingle();
   return data ? normalize([data])[0] : null;
+}
+
+/** Pieces by id, as the current person is allowed to see them (used by the cart). */
+export async function listItemsByIds(ids: string[]): Promise<Item[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select(ITEM_SELECT).in("id", ids);
+  return normalize(data);
 }

@@ -6,9 +6,9 @@ describe("safeNext", () => {
     expect(safeNext("/cuenta/pedidos")).toBe("/cuenta/pedidos");
   });
   it("falls back for external or malformed targets", () => {
-    expect(safeNext("https://evil.com")).toBe("/cuenta");
-    expect(safeNext("//evil.com")).toBe("/cuenta");
-    expect(safeNext("/\\evil.com")).toBe("/cuenta");
-    expect(safeNext(null)).toBe("/cuenta");
+    expect(safeNext("https://evil.com")).toBe("/tienda");
+    expect(safeNext("//evil.com")).toBe("/tienda");
+    expect(safeNext("/\\evil.com")).toBe("/tienda");
+    expect(safeNext(null)).toBe("/tienda");
   });
 });
