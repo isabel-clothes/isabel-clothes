@@ -10,6 +10,7 @@ Tienda en línea instalable (PWA) de ropa y calzado nuevos y de segunda mano. Ti
 Estado: Fase 0/1 (documentación). Todavía no hay código de aplicación.
 
 ## Reglas del repositorio
+
 - Ramas `feat/…`, `fix/…`, `chore/…`; `main` protegida; Conventional Commits.
 - Sin secretos en el repo: usar `.env.local` (ignorado) y `.env.example` sin valores reales.
 - Esquema, políticas RLS y seeds viven en `supabase/` cuando se cree el proyecto.
