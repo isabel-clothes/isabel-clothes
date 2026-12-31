@@ -1,0 +1,24 @@
+# dependencias y builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# entorno y secretos
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+
+# Vercel / Supabase local
+.vercel/
+supabase/.branches/
+supabase/.temp/
+
+# sistema y editor
+.DS_Store
+Thumbs.db
+.idea/
+*.log
