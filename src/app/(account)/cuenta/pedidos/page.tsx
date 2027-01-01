@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { RejectionNotice } from "@/features/orders/components/rejection-notice";
 import { ORDER_STATUS_LABEL } from "@/features/orders/labels";
 import { listMyOrders } from "@/features/orders/queries";
 import { requireUser } from "@/lib/auth/session";
@@ -34,17 +35,22 @@ export default async function MyOrdersPage() {
             <li key={order.id}>
               <Link
                 href={`/pedido/${order.id}`}
-                className="flex items-center gap-3 rounded-xl border border-line bg-white p-4"
+                className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4"
               >
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">Pedido #{order.order_number}</p>
-                  <p className="text-sm text-muted">
-                    {formatDateTime(order.created_at)} · {formatPrice(order.total)}
-                  </p>
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">Pedido #{order.order_number}</p>
+                    <p className="text-sm text-muted">
+                      {formatDateTime(order.created_at)} · {formatPrice(order.total)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-brand-tint px-3 py-1 text-xs font-bold text-brand-dark">
+                    {ORDER_STATUS_LABEL[order.status]}
+                  </span>
                 </div>
-                <span className="shrink-0 rounded-full bg-brand-tint px-3 py-1 text-xs font-bold text-brand-dark">
-                  {ORDER_STATUS_LABEL[order.status]}
-                </span>
+                {order.status === "pending_payment" && order.status_note ? (
+                  <RejectionNotice note={order.status_note} compact />
+                ) : null}
               </Link>
             </li>
           ))}

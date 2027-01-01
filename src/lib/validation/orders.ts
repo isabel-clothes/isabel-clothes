@@ -56,6 +56,10 @@ export const checkoutSchema = z
       emptyToUndefined,
       z.string().trim().max(500, "Máximo 500 caracteres").optional(),
     ),
+    coupon: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().max(20, "Máximo 20 caracteres").optional(),
+    ),
   })
   .superRefine((value, ctx) => {
     if (value.delivery !== "shipping") return;

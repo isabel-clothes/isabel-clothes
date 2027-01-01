@@ -37,7 +37,7 @@ const describedBy = (name: string, errors?: string[], hint?: string) =>
 
 export function TextField(
   props: Common & {
-    type?: "text" | "number";
+    type?: "text" | "number" | "date";
     defaultValue?: string;
     required?: boolean;
     suggestions?: string[];

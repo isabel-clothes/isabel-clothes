@@ -45,6 +45,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
           ) : null}
           {profile.role === "admin" ? (
+            <Link href="/admin/ofertas" className={link}>
+              Ofertas
+            </Link>
+          ) : null}
+          {profile.role === "admin" ? (
+            <Link href="/admin/cupones" className={link}>
+              Cupones
+            </Link>
+          ) : null}
+          {profile.role === "admin" ? (
             <Link href="/admin/ajustes" className={link}>
               Ajustes
             </Link>

@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Role = "customer" | "preferential" | "admin" | "assistant";
 
+/** Administrator and assistant run the shop: they do not buy. */
+export const isStaffRole = (role: Role) => role === "admin" || role === "assistant";
+
 export const ROLE_LABEL: Record<Role, string> = {
   customer: "Cliente",
   preferential: "Cliente preferencial",

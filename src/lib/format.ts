@@ -15,3 +15,11 @@ export function formatDateTime(value: string | Date): string {
     timeZone: "America/Santo_Domingo",
   }).format(new Date(value));
 }
+
+/** "5 ene 2027" in the store's time zone. */
+export function formatDay(value: string | Date): string {
+  return new Intl.DateTimeFormat("es-DO", {
+    dateStyle: "medium",
+    timeZone: "America/Santo_Domingo",
+  }).format(new Date(value));
+}

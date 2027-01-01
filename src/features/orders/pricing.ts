@@ -5,13 +5,18 @@ export type ShippingZone = "nearby" | "nationwide";
 export function computeTotals(input: {
   subtotal: number;
   discountPct: number;
+  /** When known (server quote or estimate), it replaces the percentage. */
+  discountAmount?: number;
   delivery: DeliveryMethod;
   zone?: ShippingZone;
   nearby: number;
   nationwide: number;
 }) {
   const subtotalCents = Math.round(input.subtotal * 100);
-  const discountCents = Math.round((subtotalCents * input.discountPct) / 100);
+  const discountCents =
+    input.discountAmount !== undefined
+      ? Math.round(input.discountAmount * 100)
+      : Math.round((subtotalCents * input.discountPct) / 100);
   const shipping =
     input.delivery === "shipping"
       ? input.zone === "nearby"

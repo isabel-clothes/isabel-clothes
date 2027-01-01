@@ -1,6 +1,8 @@
 export type ItemStatus = "draft" | "available" | "reserved" | "sold" | "archived";
 export type ItemCondition = "new" | "used";
 
+import type { ItemOffer } from "@/features/offers/price";
+
 export type Category = { id: string; slug: string; name: string; sort_order: number };
 export type ItemImage = { id: string; path: string; position: number };
 
@@ -21,4 +23,6 @@ export type Item = {
   created_at: string;
   categories: { name: string; slug: string } | null;
   item_images: ItemImage[];
+  /** Best offer running now, if any. */
+  offer: ItemOffer | null;
 };

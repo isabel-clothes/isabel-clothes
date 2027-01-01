@@ -9,6 +9,8 @@ export type Slide = {
   href: string;
   title: string;
   price: string;
+  /** Price before the offer, when there is one. */
+  was?: string;
   src: string;
 };
 
@@ -73,7 +75,16 @@ export function FeaturedCarousel({ slides }: { slides: Slide[] }) {
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-3 bg-foreground/75 px-4 py-3 text-white">
                   <span className="truncate font-semibold">{s.title}</span>
-                  <span className="shrink-0 font-bold">{s.price}</span>
+                  <span className="shrink-0 font-bold">
+                    {s.was ? <span className="sr-only">Precio con oferta: </span> : null}
+                    {s.price}
+                    {s.was ? (
+                      <s className="ml-2 text-sm font-normal opacity-80">
+                        <span className="sr-only">Precio antes: </span>
+                        {s.was}
+                      </s>
+                    ) : null}
+                  </span>
                 </span>
               </Link>
             </li>

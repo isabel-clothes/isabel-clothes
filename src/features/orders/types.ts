@@ -60,3 +60,16 @@ export type BankDetails = {
   account_number: string;
   holder: string;
 };
+
+/** What the server says the discount of a cart will be (quote_order). */
+export type CartQuote = {
+  subtotal: number;
+  discount: number;
+  pct: number;
+  kind: DiscountKind | null;
+  label: string | null;
+};
+
+export type QuoteResult =
+  | { ok: true; quote: CartQuote }
+  | { ok: false; reason: "coupon" | "other"; message: string };

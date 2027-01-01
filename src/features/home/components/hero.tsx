@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { itemImageUrl } from "@/lib/storage";
 import { formatPrice } from "@/lib/format";
+import { salePrice } from "@/features/offers/price";
 import type { Item } from "@/features/catalog/types";
 import { FeaturedCarousel, type Slide } from "./featured-carousel";
 
@@ -16,7 +17,8 @@ export function Hero({ featured }: { featured: Item[] }) {
     id: item.id,
     href: `/tienda/${item.id}`,
     title: item.title,
-    price: formatPrice(item.price),
+    price: formatPrice(salePrice(item.price, item.offer)),
+    was: item.offer ? formatPrice(item.price) : undefined,
     src: itemImageUrl(item.item_images[0].path),
   }));
   return (

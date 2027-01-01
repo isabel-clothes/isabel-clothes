@@ -89,6 +89,30 @@ export async function getOrder(id: string): Promise<Order | null> {
   return data ? normalizeOrder(data as unknown as Order) : null;
 }
 
+export type OrderAlert = {
+  id: string;
+  order_number: number;
+  status_note: string;
+  expires_at: string;
+};
+
+/**
+ * Orders where the store rejected the payment proof and the customer still has to act:
+ * back to "pending payment" with the reason in status_note. Uploading a new proof clears it.
+ */
+export async function listOrderAlerts(userId: string): Promise<OrderAlert[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("orders")
+    .select("id, order_number, status_note, expires_at")
+    .eq("customer_id", userId)
+    .eq("status", "pending_payment")
+    .not("status_note", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  return (data ?? []) as OrderAlert[];
+}
+
 /** Orders for the staff panel (RLS only returns rows to staff). */
 export async function listStaffOrders(statuses?: OrderStatus[]): Promise<Order[]> {
   await expireOverdueOrders();

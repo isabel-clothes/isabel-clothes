@@ -1,28 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+const isStandalone = () =>
+  window.matchMedia("(display-mode: standalone)").matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+const noSubscription = () => () => undefined;
+const isIosBrowser = () =>
+  !isStandalone() && /iphone|ipad|ipod/i.test(navigator.userAgent);
+
 /** "Install the app": native prompt where the browser offers it, a hint on iPhone. */
 export function InstallApp() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
-  const [ios, setIos] = useState(false);
+  // Read from the browser without an effect; the server render shows nothing.
+  const ios = useSyncExternalStore(noSubscription, isIosBrowser, () => false);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) return;
+    if (isStandalone()) return;
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setEvent(e as InstallEvent);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
