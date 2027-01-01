@@ -54,6 +54,8 @@ export async function GET(
     })),
     subtotal: order.subtotal,
     discountPct: order.discount_pct,
+    discountKind: order.discount_kind,
+    discountLabel: order.discount_label,
     discountAmount: order.discount_amount,
     shippingCost: order.shipping_cost,
     total: order.total,

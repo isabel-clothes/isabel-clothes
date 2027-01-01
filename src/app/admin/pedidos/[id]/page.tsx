@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ShippingCostForm } from "@/features/orders/components/shipping-cost-form";
 import { StaffOrderActions } from "@/features/orders/components/staff-order-actions";
+import { discountText } from "@/features/orders/discount";
 import { ORDER_STATUS_LABEL, ZONE_LABEL } from "@/features/orders/labels";
 import { getOrder, getProofLinks, getPublicSettings } from "@/features/orders/queries";
 import { formatDateTime, formatPrice } from "@/lib/format";
@@ -116,7 +117,13 @@ export default async function AdminOrderPage({
           </div>
           {order.discount_amount > 0 ? (
             <div className="flex justify-between">
-              <dt>Descuento preferencial ({order.discount_pct}%)</dt>
+              <dt>
+                {discountText(
+                  order.discount_kind,
+                  order.discount_label,
+                  order.discount_pct,
+                )}
+              </dt>
               <dd>− {formatPrice(order.discount_amount)}</dd>
             </div>
           ) : null}

@@ -1,4 +1,5 @@
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import { discountText, type DiscountKind } from "@/features/orders/discount";
 
 export type ReceiptInput = {
   orderNumber: number;
@@ -12,6 +13,8 @@ export type ReceiptInput = {
   lines: { title: string; size: string | null; quantity: number; unitPrice: number }[];
   subtotal: number;
   discountPct: number;
+  discountKind?: DiscountKind | null;
+  discountLabel?: string | null;
   discountAmount: number;
   shippingCost: number;
   total: number;
@@ -261,7 +264,7 @@ export async function buildReceiptPdf(input: ReceiptInput): Promise<Uint8Array> 
   totalRow("Subtotal", money(input.subtotal));
   if (input.discountAmount > 0)
     totalRow(
-      `Descuento preferencial (${input.discountPct}%)`,
+      discountText(input.discountKind, input.discountLabel, input.discountPct),
       `- ${money(input.discountAmount)}`,
     );
   totalRow("Envío", input.delivery === "pickup" ? "Gratis" : money(input.shippingCost));

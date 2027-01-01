@@ -1,3 +1,4 @@
+import type { DiscountKind } from "./discount";
 export type OrderStatus =
   | "pending_payment"
   | "payment_review"
@@ -30,6 +31,8 @@ export type Order = {
   notes: string | null;
   subtotal: number;
   discount_pct: number;
+  discount_kind: DiscountKind | null;
+  discount_label: string | null;
   discount_amount: number;
   shipping_cost: number;
   total: number;

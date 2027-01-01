@@ -3,7 +3,7 @@ import { expireOverdueOrders } from "./expire";
 import type { BankDetails, Order, OrderStatus, PublicSettings } from "./types";
 
 export const ORDER_SELECT =
-  "id, customer_id, order_number, status, delivery_method, shipping_zone, shipping_company, recipient_name, recipient_phone, shipping_address, notes, subtotal, discount_pct, discount_amount, shipping_cost, total, expires_at, paid_at, status_note, created_at, order_items(id, item_id, title, size, unit_price, quantity), payment_proofs(id, created_at)";
+  "id, customer_id, order_number, status, delivery_method, shipping_zone, shipping_company, recipient_name, recipient_phone, shipping_address, notes, subtotal, discount_pct, discount_kind, discount_label, discount_amount, shipping_cost, total, expires_at, paid_at, status_note, created_at, order_items(id, item_id, title, size, unit_price, quantity), payment_proofs(id, created_at)";
 
 export const normalizeOrder = (row: Order): Order => ({
   ...row,
