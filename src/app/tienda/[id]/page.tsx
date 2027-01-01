@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { getItem } from "@/features/catalog/queries";
 import { itemTagline, STATUS_LABEL } from "@/features/catalog/labels";
 import { STORE } from "@/config/store";
@@ -79,15 +80,17 @@ export default async function ItemPage({ params }: Props) {
             </p>
           ) : null}
 
+          <AddToCartButton
+            itemId={item.id}
+            available={item.status === "available"}
+            maxQuantity={item.quantity}
+          />
           <a
             href={`${STORE.whatsappUrl}?text=${question}`}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 text-base font-bold text-white hover:bg-brand-dark"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-brand px-5 text-base font-bold text-brand"
           >
             Preguntar por WhatsApp
           </a>
-          <p className="text-sm text-muted">
-            La compra en línea con carrito se habilita en la siguiente etapa.
-          </p>
         </div>
       </div>
     </main>

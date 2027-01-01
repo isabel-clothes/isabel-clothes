@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice } from "./format";
+import { formatDateTime, formatPrice } from "./format";
 
 describe("formatPrice", () => {
   it("formats whole pesos without decimals", () => {
@@ -7,5 +7,11 @@ describe("formatPrice", () => {
   });
   it("keeps cents when present", () => {
     expect(formatPrice(450.5)).toBe("RD$ 450.5");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("formats in the store time zone", () => {
+    expect(formatDateTime("2026-01-10T16:00:00Z")).toContain("2026");
   });
 });

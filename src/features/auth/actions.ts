@@ -34,7 +34,7 @@ export async function signUp(_prev: FormState, data: FormData): Promise<FormStat
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${await getOrigin()}/auth/callback?next=/cuenta`,
+      emailRedirectTo: `${await getOrigin()}/auth/callback?next=/tienda`,
     },
   });
   if (error) {
@@ -106,7 +106,7 @@ export async function updatePassword(
         "No pudimos cambiar la contraseña. El enlace pudo haber vencido: pide uno nuevo.",
     };
   }
-  redirect("/cuenta");
+  redirect("/tienda");
 }
 
 export async function signOut() {

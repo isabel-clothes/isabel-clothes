@@ -6,3 +6,12 @@ export function formatPrice(value: number): string {
   });
   return `RD$ ${amount}`;
 }
+
+/** "10 ene 2026, 12:00 p. m." in the store's time zone. */
+export function formatDateTime(value: string | Date): string {
+  return new Intl.DateTimeFormat("es-DO", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "America/Santo_Domingo",
+  }).format(new Date(value));
+}

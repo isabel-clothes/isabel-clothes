@@ -17,20 +17,27 @@ export default function Home() {
         Moda para toda la familia, a buen precio
       </h1>
       <p className="text-muted">
-        Ropa y calzado, nuevo y de segunda mano. Estamos preparando la tienda en línea.
+        Ropa y calzado, nuevo y de segunda mano, desde Sabaneta del Caño, Nagua. Compra en
+        línea y recoge en la tienda o recibe en tu casa.
       </p>
       <div className="flex w-full flex-col gap-3">
         <Link
-          href="/registro"
+          href="/tienda"
           className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand font-bold text-white hover:bg-brand-dark"
+        >
+          Ver el catálogo
+        </Link>
+        <Link
+          href="/registro"
+          className="inline-flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-brand font-bold text-brand"
         >
           Crear cuenta
         </Link>
         <Link
           href="/ingresar"
-          className="inline-flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-brand font-bold text-brand"
+          className="inline-flex min-h-11 items-center justify-center font-bold text-brand underline"
         >
-          Ingresar
+          Ya tengo cuenta: Ingresar
         </Link>
       </div>
       <a
