@@ -11,9 +11,9 @@ Tienda en línea instalable desde el navegador del celular (PWA, no nativa) de *
 | Rol                  | Descripción                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Visitante            | Ve el catálogo y llena el carrito; no puede confirmar pedidos                                                             |
-| Cliente              | Cuenta propia; pedidos, comprobantes, historial, facturas, favoritos, direcciones                                         |
+| Cliente              | Cuenta propia; pedidos, comprobantes, historial, recibos de pago, favoritos, direcciones                                  |
 | Cliente preferencial | Cliente + 5% de descuento en compras posteriores, acceso anticipado (hasta 3 días) a piezas nuevas y ofertas de temporada |
-| Administradora       | Panel completo: piezas, pedidos, pagos, envíos, clientes, afiliaciones, ofertas, facturas, ajustes                        |
+| Administradora       | Panel completo: piezas, pedidos, pagos, envíos, clientes, afiliaciones, ofertas, recibos de pago, ajustes                 |
 | Auxiliar (opcional)  | Solo preparar pedidos y subir piezas                                                                                      |
 
 ## Reglas de negocio acordadas
@@ -22,7 +22,7 @@ Tienda en línea instalable desde el navegador del celular (PWA, no nativa) de *
 - **Pago por depósito o transferencia** (cuenta de ahorros Banreservas; los datos se configuran en Ajustes, no en el código). La clienta sube el comprobante; la administradora lo verifica desde el celular.
 - **Piezas de segunda mano son únicas:** se reservan al pedir, con vencimiento configurable.
 - **Envíos:** Domex, Vimen Pac y, donde no operan, Caribe Pac. RD$ 200 a nivel nacional hasta 20 libras; RD$ 100 en sectores próximos a la tienda; sobre 20 libras el costo lo escribe la administradora. Retiro en la tienda sin costo.
-- **Factura:** por ahora, solo el documento que emite el sistema ("Factura simple", sin NCF), con costo de envío y total en RD$. Si la tienda se formaliza, se cambia el tipo de documento (e-CF). Ver "Riesgos y pendientes".
+- **Recibo de pago:** por ahora, solo el documento que emite el sistema ("Recibo de pago", sin NCF), con costo de envío y total en RD$. Si la tienda se formaliza, se cambia el tipo de documento (e-CF). Ver "Riesgos y pendientes".
 - **Cambios, no devolución de dinero:** se acepta cambio por talla distinta o defecto; el texto exacto lo define la propietaria.
 - **Catálogo:** ropa de niños y calzado usado sí; ropa interior usada no (solo nueva). Lanzamiento con 100 piezas fotografiadas por la administradora; carga progresiva después.
 
