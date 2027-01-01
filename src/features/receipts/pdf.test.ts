@@ -62,6 +62,15 @@ describe("buildReceiptPdf", () => {
     expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe("%PDF-");
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
   });
+  it("builds a receipt for an order with an offer or coupon discount", async () => {
+    for (const [discountKind, discountLabel] of [
+      ["offer", "Rebajas de enero"],
+      ["coupon", "BIENVENIDA"],
+    ] as const) {
+      const bytes = await buildReceiptPdf({ ...base, discountKind, discountLabel });
+      expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+    }
+  });
   it("adds pages when there are many lines", async () => {
     const lines = Array.from({ length: 45 }, (_, i) => ({
       title: `Pieza número ${i + 1}`,

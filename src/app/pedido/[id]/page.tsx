@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ClearCart } from "@/features/cart/components/clear-cart";
 import { cancelOrder } from "@/features/orders/actions";
 import { ProofUploader } from "@/features/orders/components/proof-uploader";
+import { discountText } from "@/features/orders/discount";
 import {
   ORDER_STATUS_HELP,
   ORDER_STATUS_LABEL,
@@ -128,7 +129,13 @@ export default async function OrderPage({
           </div>
           {order.discount_amount > 0 ? (
             <div className="flex justify-between text-success">
-              <dt>Descuento preferencial ({order.discount_pct}%)</dt>
+              <dt>
+                {discountText(
+                  order.discount_kind,
+                  order.discount_label,
+                  order.discount_pct,
+                )}
+              </dt>
               <dd>− {formatPrice(order.discount_amount)}</dd>
             </div>
           ) : null}
