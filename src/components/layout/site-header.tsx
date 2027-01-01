@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CartLink } from "@/features/cart/components/cart-link";
 import { getSessionProfile } from "@/lib/auth/session";
@@ -15,10 +16,18 @@ export async function SiteHeader() {
         className="mx-auto flex max-w-5xl items-center gap-1 px-3 py-1.5"
       >
         <Link
-          href="/tienda"
-          className="mr-auto min-h-11 content-center px-2 font-serif text-xl text-brand-dark"
+          href="/"
+          aria-label={`${STORE.name}, inicio`}
+          className="mr-auto flex min-h-11 items-center px-2"
         >
-          {STORE.name}
+          <Image
+            src="/brand/logo-isabel-clothes-header.png"
+            alt=""
+            width={480}
+            height={316}
+            priority
+            className="h-11 w-auto"
+          />
         </Link>
         <Link href="/tienda" className={navLink}>
           Catálogo
