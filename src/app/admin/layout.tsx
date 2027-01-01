@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { countPendingAffiliations } from "@/features/affiliation/queries";
 import { countOrdersToReview } from "@/features/orders/queries";
 import { requireStaff } from "@/lib/auth/session";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { profile } = await requireStaff();
-  const toReview = await countOrdersToReview();
+  const [toReview, toApprove] = await Promise.all([
+    countOrdersToReview(),
+    profile.role === "admin" ? countPendingAffiliations() : Promise.resolve(0),
+  ]);
   const link = "inline-flex min-h-11 items-center text-brand-dark";
   return (
     <div className="flex flex-1 flex-col">
@@ -27,6 +31,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </span>
             ) : null}
           </Link>
+          {profile.role === "admin" ? (
+            <Link href="/admin/afiliaciones" className={link}>
+              Afiliaciones
+              {toApprove > 0 ? (
+                <span
+                  aria-label={`${toApprove} por revisar`}
+                  className="ml-1.5 rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white"
+                >
+                  {toApprove}
+                </span>
+              ) : null}
+            </Link>
+          ) : null}
           {profile.role === "admin" ? (
             <Link href="/admin/ajustes" className={link}>
               Ajustes
