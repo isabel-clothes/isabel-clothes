@@ -1,24 +1,37 @@
 import Link from "next/link";
+import { countOrdersToReview } from "@/features/orders/queries";
 import { requireStaff } from "@/lib/auth/session";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireStaff();
+  const { profile } = await requireStaff();
+  const toReview = await countOrdersToReview();
+  const link = "inline-flex min-h-11 items-center text-brand-dark";
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b border-line bg-brand-tint">
         <nav
           aria-label="Panel"
-          className="mx-auto flex max-w-3xl items-center gap-4 px-5 py-3 text-sm font-semibold"
+          className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-5 px-5 py-1 text-sm font-semibold"
         >
-          <Link href="/admin" className="text-brand-dark">
+          <Link href="/admin" className={link}>
             Piezas
           </Link>
-          <Link href="/tienda" className="text-brand-dark">
-            Ver tienda
+          <Link href="/admin/pedidos" className={link}>
+            Pedidos
+            {toReview > 0 ? (
+              <span
+                aria-label={`${toReview} por revisar`}
+                className="ml-1.5 rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white"
+              >
+                {toReview}
+              </span>
+            ) : null}
           </Link>
-          <Link href="/cuenta" className="ml-auto text-brand-dark">
-            Mi cuenta
-          </Link>
+          {profile.role === "admin" ? (
+            <Link href="/admin/ajustes" className={link}>
+              Ajustes
+            </Link>
+          ) : null}
         </nav>
       </header>
       {children}

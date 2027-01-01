@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ClearCart } from "@/features/cart/components/clear-cart";
 import { cancelOrder } from "@/features/orders/actions";
@@ -27,10 +27,13 @@ export default async function OrderPage({
   const { id } = await params;
   const { nuevo } = await searchParams;
   if (!z.string().uuid().safeParse(id).success) notFound();
-  await requireUser(`/pedido/${id}`);
+  const { user } = await requireUser(`/pedido/${id}`);
 
   const order = await getOrder(id);
   if (!order) notFound();
+
+  // Staff can read every order; the customer view (upload proof, cancel) is only for the customer who placed it.
+  if (order.customer_id !== user.id) redirect(`/admin/pedidos/${id}`);
 
   const payable = order.status === "pending_payment" || order.status === "payment_review";
   const bank = payable ? await getBankDetails() : null;

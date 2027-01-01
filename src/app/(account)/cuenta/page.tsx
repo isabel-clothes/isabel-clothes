@@ -17,12 +17,14 @@ export default async function AccountPage() {
         <dt className="text-muted">Tipo de cuenta</dt>
         <dd className="font-semibold">{ROLE_LABEL[profile.role]}</dd>
       </dl>
-      <Link
-        href="/cuenta/pedidos"
-        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand font-bold text-white hover:bg-brand-dark"
-      >
-        Mis pedidos
-      </Link>
+      {!isStaff ? (
+        <Link
+          href="/cuenta/pedidos"
+          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand font-bold text-white hover:bg-brand-dark"
+        >
+          Mis pedidos
+        </Link>
+      ) : null}
       {isStaff ? (
         <Link
           href="/admin"

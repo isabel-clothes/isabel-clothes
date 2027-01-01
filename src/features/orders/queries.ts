@@ -1,11 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { expireOverdueOrders } from "./expire";
-import type { BankDetails, Order, PublicSettings } from "./types";
+import type { BankDetails, Order, OrderStatus, PublicSettings } from "./types";
 
-const ORDER_SELECT =
-  "id, order_number, status, delivery_method, shipping_zone, shipping_company, recipient_name, recipient_phone, shipping_address, notes, subtotal, discount_pct, discount_amount, shipping_cost, total, expires_at, paid_at, status_note, created_at, order_items(id, item_id, title, size, unit_price, quantity), payment_proofs(id, created_at)";
+export const ORDER_SELECT =
+  "id, customer_id, order_number, status, delivery_method, shipping_zone, shipping_company, recipient_name, recipient_phone, shipping_address, notes, subtotal, discount_pct, discount_amount, shipping_cost, total, expires_at, paid_at, status_note, created_at, order_items(id, item_id, title, size, unit_price, quantity), payment_proofs(id, created_at)";
 
-const normalize = (row: Order): Order => ({
+export const normalizeOrder = (row: Order): Order => ({
   ...row,
   subtotal: Number(row.subtotal),
   discount_pct: Number(row.discount_pct),
@@ -65,15 +65,17 @@ export async function getBankDetails(): Promise<BankDetails | null> {
   return (data?.value as BankDetails | undefined) ?? null;
 }
 
-export async function listMyOrders(): Promise<Order[]> {
+/** Only the orders the person placed themselves (staff can read every order, so RLS alone is not enough here). */
+export async function listMyOrders(userId: string): Promise<Order[]> {
   await expireOverdueOrders();
   const supabase = await createClient();
   const { data } = await supabase
     .from("orders")
     .select(ORDER_SELECT)
+    .eq("customer_id", userId)
     .order("created_at", { ascending: false })
     .limit(100);
-  return ((data ?? []) as unknown as Order[]).map(normalize);
+  return ((data ?? []) as unknown as Order[]).map(normalizeOrder);
 }
 
 export async function getOrder(id: string): Promise<Order | null> {
@@ -84,5 +86,65 @@ export async function getOrder(id: string): Promise<Order | null> {
     .select(ORDER_SELECT)
     .eq("id", id)
     .maybeSingle();
-  return data ? normalize(data as unknown as Order) : null;
+  return data ? normalizeOrder(data as unknown as Order) : null;
+}
+
+/** Orders for the staff panel (RLS only returns rows to staff). */
+export async function listStaffOrders(statuses?: OrderStatus[]): Promise<Order[]> {
+  await expireOverdueOrders();
+  const supabase = await createClient();
+  let query = supabase
+    .from("orders")
+    .select(ORDER_SELECT)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (statuses && statuses.length > 0) query = query.in("status", statuses);
+  const { data } = await query;
+  return ((data ?? []) as unknown as Order[]).map(normalizeOrder);
+}
+
+export async function countOrdersToReview(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "payment_review");
+  return count ?? 0;
+}
+
+export type ProofLink = { id: string; url: string; isPdf: boolean; createdAt: string };
+
+/** Short-lived links (5 min) to the payment proofs; the bucket is private. Staff only. */
+export async function getProofLinks(orderId: string): Promise<ProofLink[]> {
+  const supabase = await createClient();
+  const { data: proofs } = await supabase
+    .from("payment_proofs")
+    .select("id, path, created_at")
+    .eq("order_id", orderId)
+    .order("created_at", { ascending: true });
+  if (!proofs || proofs.length === 0) return [];
+
+  const { data: signed } = await supabase.storage.from("payment-proofs").createSignedUrls(
+    proofs.map((p) => p.path as string),
+    300,
+  );
+  return proofs.flatMap((proof, index) => {
+    const url = signed?.[index]?.signedUrl;
+    return url
+      ? [
+          {
+            id: proof.id as string,
+            url,
+            isPdf: (proof.path as string).endsWith(".pdf"),
+            createdAt: proof.created_at as string,
+          },
+        ]
+      : [];
+  });
+}
+
+export async function getAllSettings() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("store_settings").select("key, value");
+  return new Map((data ?? []).map((row) => [row.key as string, row.value as unknown]));
 }
