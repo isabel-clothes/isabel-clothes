@@ -42,3 +42,19 @@ describe("computeTotals", () => {
     ).toBe(1400);
   });
 });
+
+describe("computeTotals with a known discount amount", () => {
+  it("uses the amount instead of the percentage", () => {
+    expect(
+      computeTotals({
+        nearby: 100,
+        nationwide: 200,
+        subtotal: 3200,
+        discountPct: 0,
+        discountAmount: 640,
+        delivery: "shipping",
+        zone: "nationwide",
+      }),
+    ).toEqual({ subtotal: 3200, discount: 640, shipping: 200, total: 2760 });
+  });
+});

@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CartLink } from "@/features/cart/components/cart-link";
-import { getSessionProfile } from "@/lib/auth/session";
+import { NotificationBell } from "@/features/orders/components/notification-bell";
+import { listOrderAlerts } from "@/features/orders/queries";
+import { getSessionProfile, isStaffRole } from "@/lib/auth/session";
 import { STORE } from "@/config/store";
 
 const navLink =
@@ -9,6 +11,8 @@ const navLink =
 
 export async function SiteHeader() {
   const session = await getSessionProfile();
+  const staff = session ? isStaffRole(session.profile.role) : false;
+  const alerts = session && !staff ? await listOrderAlerts(session.user.id) : [];
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
       <nav
@@ -32,10 +36,11 @@ export async function SiteHeader() {
         <Link href="/tienda" className={navLink}>
           Catálogo
         </Link>
-        <CartLink />
+        {session && !staff ? <NotificationBell count={alerts.length} /> : null}
+        {staff ? null : <CartLink />}
         {session ? (
           <Link href="/cuenta" className={navLink}>
-            Mi cuenta
+            {staff ? "Mi panel" : "Mi cuenta"}
           </Link>
         ) : (
           <Link href="/ingresar" className={navLink}>

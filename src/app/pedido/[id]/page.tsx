@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ClearCart } from "@/features/cart/components/clear-cart";
 import { cancelOrder } from "@/features/orders/actions";
+import { RejectionNotice } from "@/features/orders/components/rejection-notice";
 import { ProofUploader } from "@/features/orders/components/proof-uploader";
 import { discountText } from "@/features/orders/discount";
 import {
@@ -59,10 +60,11 @@ export default async function OrderPage({
             Reservado hasta el {formatDateTime(order.expires_at)}.
           </p>
         ) : null}
-        {order.status_note && order.status === "pending_payment" ? (
-          <p className="text-sm text-muted">Nota de la tienda: {order.status_note}</p>
-        ) : null}
       </header>
+
+      {order.status_note && order.status === "pending_payment" ? (
+        <RejectionNotice note={order.status_note} />
+      ) : null}
 
       {payable ? (
         <section

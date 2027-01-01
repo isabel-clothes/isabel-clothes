@@ -44,3 +44,16 @@ jobs:
         run: supabase start -x studio,imgproxy,mailpit,logflare,vector,edge-runtime,realtime,postgres-meta,supavisor
       - name: Run RLS tests
         run: supabase test db
+
+  audit:
+    name: Dependency audit (production, high severity)
+    runs-on: ubuntu-latest
+    # Advisory for now: it reports known vulnerabilities without blocking a merge.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm audit --omit=dev --audit-level=high

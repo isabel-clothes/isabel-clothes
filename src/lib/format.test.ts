@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, formatPrice } from "./format";
+import { formatDateTime, formatDay, formatPrice } from "./format";
 
 describe("formatPrice", () => {
   it("formats whole pesos without decimals", () => {
@@ -13,5 +13,11 @@ describe("formatPrice", () => {
 describe("formatDateTime", () => {
   it("formats in the store time zone", () => {
     expect(formatDateTime("2026-01-10T16:00:00Z")).toContain("2026");
+  });
+});
+
+describe("formatDay", () => {
+  it("shows the day in Dominican time, not in UTC", () => {
+    expect(formatDay("2027-01-06T02:00:00Z")).toContain("5");
   });
 });

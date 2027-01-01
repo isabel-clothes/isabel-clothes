@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice } from "@/lib/format";
 import { itemImageUrl } from "@/lib/storage";
 import { isEarlyAccess, itemTagline, STATUS_LABEL } from "../labels";
 import type { Item } from "../types";
+import { ItemPrice, OfferBadge } from "./item-price";
 
 export function ItemCard({ item, href }: { item: Item; href: string }) {
   const cover = item.item_images[0];
@@ -33,11 +33,16 @@ export function ItemCard({ item, href }: { item: Item; href: string }) {
             Acceso anticipado
           </span>
         ) : null}
+        {item.offer ? (
+          <span className="absolute right-2 top-2">
+            <OfferBadge offer={item.offer} />
+          </span>
+        ) : null}
       </div>
       <div className="flex flex-col gap-0.5">
         <h3 className="text-base font-semibold leading-snug">{item.title}</h3>
         <p className="text-sm text-muted">{itemTagline(item)}</p>
-        <p className="text-base font-bold text-brand-dark">{formatPrice(item.price)}</p>
+        <ItemPrice item={item} />
       </div>
     </Link>
   );

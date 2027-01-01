@@ -6,15 +6,18 @@ import { useActionState, useEffect, useState } from "react";
 import { FormFeedback } from "@/components/form/form-feedback";
 import { TextAreaField, TextField } from "@/components/form/fields";
 import { SubmitButton } from "@/components/form/submit-button";
+import { ItemPrice } from "@/features/catalog/components/item-price";
 import { itemTagline } from "@/features/catalog/labels";
 import type { Item } from "@/features/catalog/types";
 import { useCart } from "@/features/cart/use-cart";
+import { estimateDiscount, offerAmount } from "@/features/offers/price";
 import type { FormState } from "@/lib/form-state";
 import { formatPrice } from "@/lib/format";
 import { itemImageUrl } from "@/lib/storage";
-import { getCartItems, placeOrder } from "../actions";
+import { getCartItems, placeOrder, quoteCart } from "../actions";
+import { discountText } from "../discount";
 import { computeTotals, type DeliveryMethod, type ShippingZone } from "../pricing";
-import type { PublicSettings } from "../types";
+import type { CartQuote, PublicSettings } from "../types";
 
 type Props = {
   settings: PublicSettings;
@@ -25,6 +28,15 @@ type Props = {
 
 const radio =
   "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-line bg-white px-4 has-[:checked]:border-brand has-[:checked]:bg-brand-soft";
+
+function lineProblem(item: Item | undefined, line: { quantity: number }): string | null {
+  if (!item || item.status !== "available") return "Ya no está disponible";
+  if (item.quantity < line.quantity) return `Solo quedan ${item.quantity}`;
+  return null;
+}
+
+const couponInputClass =
+  "min-h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-3.5 text-base uppercase outline-none focus:border-brand focus:ring-2 focus:ring-brand/30";
 
 export function CartView({ settings, signedIn, preferential, defaults }: Props) {
   const { lines, setQuantity, remove } = useCart();
@@ -46,6 +58,58 @@ export function CartView({ settings, signedIn, preferential, defaults }: Props) 
       cancelled = true;
     };
   }, [key]);
+
+  // Coupon and server quote: the database decides the real discount (best of preferential, offer, coupon).
+  const [coupon, setCoupon] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [quote, setQuote] = useState<{ id: string; data: CartQuote } | null>(null);
+
+  const quoteKey =
+    items && signedIn
+      ? lines
+          .filter(
+            (l) =>
+              !lineProblem(
+                items.find((i) => i.id === l.itemId),
+                l,
+              ),
+          )
+          .map((l) => `${l.itemId}:${l.quantity}`)
+          .join(",")
+      : "";
+
+  useEffect(() => {
+    if (!quoteKey) return;
+    let cancelled = false;
+    const payload = quoteKey.split(",").map((part) => {
+      const [itemId, quantity] = part.split(":");
+      return { itemId, quantity: Number(quantity) };
+    });
+    quoteCart(payload, coupon)
+      .then((result) => {
+        if (cancelled) return;
+        if (result.ok) setQuote({ id: `${quoteKey}|${coupon}`, data: result.quote });
+        else if (result.reason === "coupon") {
+          setCouponError(result.message);
+          setCoupon("");
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [quoteKey, coupon]);
+
+  const applyCoupon = () => {
+    setCouponError(null);
+    setCoupon(couponInput.trim().toUpperCase());
+  };
+  const removeCoupon = () => {
+    setCouponError(null);
+    setCoupon("");
+    setCouponInput("");
+  };
 
   if (lines.length === 0) {
     return (
@@ -69,9 +133,7 @@ export function CartView({ settings, signedIn, preferential, defaults }: Props) 
 
   const rows = lines.map((line) => {
     const item = items.find((i) => i.id === line.itemId);
-    let problem: string | null = null;
-    if (!item || item.status !== "available") problem = "Ya no está disponible";
-    else if (item.quantity < line.quantity) problem = `Solo quedan ${item.quantity}`;
+    const problem = lineProblem(item, line);
     return { line, item, problem };
   });
   const hasProblem = rows.some((r) => r.problem);
@@ -79,9 +141,27 @@ export function CartView({ settings, signedIn, preferential, defaults }: Props) 
     (sum, r) => (r.item && !r.problem ? sum + r.item.price * r.line.quantity : sum),
     0,
   );
+  const estimate = estimateDiscount({
+    subtotal,
+    preferentialPct: preferential ? settings.discountPct : 0,
+    offerAmount: offerAmount(
+      rows.flatMap((r) =>
+        r.item && !r.problem
+          ? [{ price: r.item.price, quantity: r.line.quantity, offer: r.item.offer }]
+          : [],
+      ),
+    ),
+  });
+  const activeQuote = quote && quote.id === `${quoteKey}|${coupon}` ? quote.data : null;
+  const discountTitle = activeQuote
+    ? discountText(activeQuote.kind, activeQuote.label, activeQuote.pct)
+    : estimate.kind === "offer"
+      ? "Descuento por oferta"
+      : `Descuento preferencial (${settings.discountPct}%)`;
   const totals = computeTotals({
     subtotal,
-    discountPct: preferential ? settings.discountPct : 0,
+    discountPct: 0,
+    discountAmount: activeQuote ? activeQuote.discount : estimate.amount,
     delivery,
     zone,
     nearby: settings.shippingNearby,
@@ -115,7 +195,7 @@ export function CartView({ settings, signedIn, preferential, defaults }: Props) 
                   {problem}
                 </p>
               ) : item ? (
-                <p className="font-bold text-brand-dark">{formatPrice(item.price)}</p>
+                <ItemPrice item={item} />
               ) : null}
               <div className="mt-auto flex items-center gap-3">
                 {item && !problem && item.quantity > 1 ? (
@@ -310,6 +390,56 @@ export function CartView({ settings, signedIn, preferential, defaults }: Props) 
             errors={errors.notes}
           />
 
+          <input type="hidden" name="coupon" value={coupon} />
+          <div className="flex flex-col gap-2">
+            <label htmlFor="field-coupon" className="text-sm font-semibold">
+              Cupón de descuento (opcional)
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="field-coupon"
+                value={couponInput}
+                onChange={(event) => setCouponInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    applyCoupon();
+                  }
+                }}
+                autoComplete="off"
+                maxLength={20}
+                className={couponInputClass}
+              />
+              <button
+                type="button"
+                onClick={applyCoupon}
+                disabled={couponInput.trim() === ""}
+                className="min-h-12 shrink-0 rounded-xl border-[1.5px] border-brand px-4 font-bold text-brand disabled:opacity-50"
+              >
+                Aplicar
+              </button>
+            </div>
+            {couponError ? (
+              <p role="alert" className="text-sm text-danger">
+                {couponError}
+              </p>
+            ) : null}
+            {coupon && activeQuote ? (
+              <p role="status" className="text-sm text-success">
+                {activeQuote.kind === "coupon"
+                  ? `Cupón ${coupon} aplicado.`
+                  : `El cupón ${coupon} es válido, pero ya tienes un descuento igual o mayor y se aplica ese.`}{" "}
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  className="min-h-11 font-semibold underline"
+                >
+                  Quitar cupón
+                </button>
+              </p>
+            ) : null}
+          </div>
+
           <dl className="flex flex-col gap-1 rounded-xl bg-brand-soft p-4">
             <div className="flex justify-between">
               <dt>Piezas</dt>
@@ -317,7 +447,7 @@ export function CartView({ settings, signedIn, preferential, defaults }: Props) 
             </div>
             {totals.discount > 0 ? (
               <div className="flex justify-between text-success">
-                <dt>Descuento preferencial ({settings.discountPct}%)</dt>
+                <dt>{discountTitle}</dt>
                 <dd>− {formatPrice(totals.discount)}</dd>
               </div>
             ) : null}
