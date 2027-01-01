@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AffiliationSection } from "@/features/affiliation/components/affiliation-section";
 import { signOut } from "@/features/auth/actions";
 import { ROLE_LABEL, requireUser } from "@/lib/auth/session";
 
@@ -17,6 +18,7 @@ export default async function AccountPage() {
         <dt className="text-muted">Tipo de cuenta</dt>
         <dd className="font-semibold">{ROLE_LABEL[profile.role]}</dd>
       </dl>
+      {!isStaff ? <AffiliationSection userId={user.id} role={profile.role} /> : null}
       {!isStaff ? (
         <Link
           href="/cuenta/pedidos"
