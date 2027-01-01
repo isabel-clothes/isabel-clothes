@@ -11,7 +11,7 @@ Estado: borrador para aprobación (Fase 1). Complementa `00-vision.md`.
 | Formularios                  | React Hook Form + Zod (mismo esquema en cliente y servidor) |
 | Datos y cuentas              | Supabase: Postgres, Auth, Storage, RLS en todas las tablas  |
 | Correo                       | Resend con dominio verificado                               |
-| PDF de facturas              | Generación en servidor                                      |
+| PDF de recibos de pago       | Generación en servidor                                      |
 | Hosting                      | Vercel (ADR-001)                                            |
 | Dominio, DNS, WAF, Turnstile | Cloudflare                                                  |
 | Código y CI                  | GitHub + GitHub Actions                                     |

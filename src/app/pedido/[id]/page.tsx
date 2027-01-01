@@ -158,6 +158,18 @@ export default async function OrderPage({
       </section>
 
       <div className="flex flex-col gap-3">
+        {order.status === "paid" ||
+        order.status === "shipped" ||
+        order.status === "delivered" ? (
+          <a
+            href={`/pedido/${order.id}/recibo`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-brand font-bold text-brand"
+          >
+            Ver o descargar el recibo de pago (PDF)
+          </a>
+        ) : null}
         <Link
           href="/tienda"
           className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand font-bold text-white hover:bg-brand-dark"

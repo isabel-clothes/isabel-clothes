@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/pedido/[id]/recibo": ["./public/brand/logo-isabel-clothes-small.png"],
+  },
   images: {
     remotePatterns: [
       {

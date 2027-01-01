@@ -51,6 +51,19 @@ export default async function AdminOrderPage({
         ) : null}
       </header>
 
+      {order.status === "paid" ||
+      order.status === "shipped" ||
+      order.status === "delivered" ? (
+        <a
+          href={`/pedido/${order.id}/recibo`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-brand font-bold text-brand"
+        >
+          Ver el recibo de pago (PDF)
+        </a>
+      ) : null}
+
       <section
         aria-labelledby="clienta"
         className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4"
