@@ -5,6 +5,7 @@ import { ItemCard } from "@/features/catalog/components/item-card";
 import type { Category, Item } from "@/features/catalog/types";
 import type { PublicSettings } from "@/features/orders/types";
 import { primaryButton, secondaryButton } from "./hero";
+import { InstallApp } from "./install-app";
 
 const wrap = "mx-auto w-full max-w-5xl px-5";
 const h2 = "font-serif text-2xl text-brand-dark md:text-3xl";
@@ -215,6 +216,7 @@ export function Visit() {
             WhatsApp {STORE.whatsappDisplay}
           </a>
         </div>
+        <InstallApp />
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteUrl } from "@/lib/site-url";
@@ -15,7 +15,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: "Isabel Clothes",
   description: "Ropa y calzado, nuevo y de segunda mano. Sabaneta del Caño, Nagua.",
+  appleWebApp: { capable: true, title: "Isabel", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#6b2a9e" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
