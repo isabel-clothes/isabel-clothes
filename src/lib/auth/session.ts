@@ -40,3 +40,10 @@ export async function requireStaff() {
     redirect("/");
   return session;
 }
+
+/** Only the administrator (not the assistant). */
+export async function requireAdmin() {
+  const session = await requireUser("/admin/ajustes");
+  if (session.profile.role !== "admin") redirect("/admin");
+  return session;
+}

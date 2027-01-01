@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ORDER_STATUS_LABEL } from "@/features/orders/labels";
 import { listMyOrders } from "@/features/orders/queries";
 import { requireUser } from "@/lib/auth/session";
@@ -8,8 +9,11 @@ import { formatDateTime, formatPrice } from "@/lib/format";
 export const metadata: Metadata = { title: "Mis pedidos · Isabel Clothes" };
 
 export default async function MyOrdersPage() {
-  await requireUser("/cuenta/pedidos");
-  const orders = await listMyOrders();
+  const { user, profile } = await requireUser("/cuenta/pedidos");
+  // The store team manages orders from the panel; this page is for customers.
+  if (profile.role === "admin" || profile.role === "assistant")
+    redirect("/admin/pedidos");
+  const orders = await listMyOrders(user.id);
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-5 py-6">

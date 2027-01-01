@@ -18,6 +18,7 @@ export type OrderLine = {
 
 export type Order = {
   id: string;
+  customer_id: string;
   order_number: number;
   status: OrderStatus;
   delivery_method: "pickup" | "shipping";
